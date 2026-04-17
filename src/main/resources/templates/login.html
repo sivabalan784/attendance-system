@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Login — Attendance System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<div class="login-page">
+    <div class="login-card">
+
+        <!-- Logo / Branding -->
+        <div class="login-logo">
+            <div class="icon">🏢</div>
+            <h1>AttendanceMS</h1>
+            <p>Employee Attendance Management</p>
+        </div>
+
+        <!-- Error alert (wrong credentials) -->
+        <div class="alert alert-error" th:if="${param.error}">
+            ❌ Invalid email or password. Please try again.
+        </div>
+
+        <!-- Success alert (after logout) -->
+        <div class="alert alert-success" th:if="${param.logout}">
+            ✅ You have been logged out successfully.
+        </div>
+
+        <!-- Login Form -->
+        <!-- Spring Security processes POST /login automatically -->
+        <form th:action="@{/login}" method="post">
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email"
+                       id="email"
+                       name="email"
+                       placeholder="you@company.com"
+                       required
+                       autocomplete="email"/>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       required
+                       autocomplete="current-password"/>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">
+                🔐 Sign In
+            </button>
+
+        </form>
+
+        <!-- Help text -->
+        <p style="margin-top:20px; font-size:.8rem; color:#9ca3af; text-align:center;">
+            Default: admin@company.com / admin123
+        </p>
+
+    </div>
+</div>
+
+</body>
+</html>

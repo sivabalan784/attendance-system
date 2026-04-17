@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!--
+  Reusable sidebar fragment.
+  Include in other pages with:
+  <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+-->
+<nav th:fragment="sidebar" class="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+        <div class="brand-icon">🏢</div>
+        <span>AttendanceMS</span>
+    </div>
+
+    <!-- Navigation links -->
+    <div class="sidebar-nav">
+
+        <!-- Employee section (visible to all) -->
+        <div class="nav-section-title">My Workspace</div>
+
+        <a th:href="@{/dashboard}" class="nav-item">
+            <span class="nav-icon">📊</span> Dashboard
+        </a>
+
+        <a th:href="@{/dashboard}" class="nav-item">
+            <span class="nav-icon">📅</span> My Attendance
+        </a>
+
+        <!-- Admin section (only visible to ADMIN role) -->
+        <div sec:authorize="hasRole('ADMIN')">
+            <div class="nav-section-title" style="margin-top:16px;">Admin Panel</div>
+
+            <a th:href="@{/admin/employees}" class="nav-item">
+                <span class="nav-icon">👥</span> All Employees
+            </a>
+
+            <a th:href="@{/admin/daily}" class="nav-item">
+                <span class="nav-icon">📋</span> Daily Report
+            </a>
+
+            <a th:href="@{/admin/monthly}" class="nav-item">
+                <span class="nav-icon">📈</span> Monthly Report
+            </a>
+        </div>
+
+    </div>
+
+    <!-- User info + logout at bottom -->
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="avatar" sec:authentication="name"
+                 th:text="${#strings.substring(#authentication.name, 0, 1).toUpperCase()}">A</div>
+            <div class="user-info">
+                <div class="name" sec:authentication="name"
+                     th:text="${#authentication.name}">user@email.com</div>
+                <div class="role"
+                     th:text="${#authentication.authorities.iterator().next().authority}">ROLE_EMPLOYEE</div>
+            </div>
+        </div>
+        <a th:href="@{/logout}" class="nav-item" style="color:#f87171;">
+            <span class="nav-icon">🚪</span> Logout
+        </a>
+    </div>
+
+</nav>
+
+</body>
+</html>

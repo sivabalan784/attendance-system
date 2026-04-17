@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Daily Report — AttendanceMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<div class="layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-content">
+        <header class="topbar">
+            <span class="topbar-title">📋 Daily Attendance Report</span>
+            <span class="topbar-date" th:text="${reportDate}">2024-01-01</span>
+        </header>
+
+        <div class="page-body">
+
+            <!-- Date Filter -->
+            <div class="card" style="padding:20px 24px;">
+                <form th:action="@{/admin/daily}" method="get" class="filter-bar">
+                    <div class="form-group">
+                        <label style="font-size:.85rem;font-weight:600;display:block;margin-bottom:4px;">
+                            Select Date
+                        </label>
+                        <input type="date" name="date" th:value="${reportDate}"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">🔍 View Report</button>
+                </form>
+            </div>
+
+            <!-- Results table -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Attendance on <span th:text="${reportDate}">2024-01-01</span></span>
+                    <span style="font-size:.85rem;color:#6b7280;"
+                          th:text="${attendanceList.size()} + ' record(s)'">0 records</span>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(attendanceList)}">
+                    <div class="empty-icon">📭</div>
+                    <p>No attendance records for this date.</p>
+                </div>
+
+                <div class="table-responsive" th:unless="${#lists.isEmpty(attendanceList)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Employee</th>
+                            <th>Email</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Hours</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="record, stat : ${attendanceList}">
+                            <td th:text="${stat.index + 1}">1</td>
+                            <td th:text="${record.employeeName}">John Doe</td>
+                            <td th:text="${record.employeeEmail}">john@company.com</td>
+                            <td th:text="${record.checkIn != null ? record.checkIn : '—'}">09:00</td>
+                            <td th:text="${record.checkOut != null ? record.checkOut : '—'}">—</td>
+                            <td th:text="${record.workingHours != null ? record.workingHours + ' h' : '—'}">—</td>
+                            <td>
+                                    <span class="status-badge"
+                                          th:classappend="${record.status == 'PRESENT'} ? 'badge-success'
+                                                         : (${record.status == 'INCOMPLETE'} ? 'badge-warning'
+                                                         : 'badge-danger')"
+                                          th:text="${record.status}">PRESENT</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

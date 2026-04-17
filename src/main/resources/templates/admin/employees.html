@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Employees — admin123</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<div class="layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-content">
+        <header class="topbar">
+            <span class="topbar-title">👥 All Employees</span>
+            <span class="topbar-date"
+                  th:text="${#temporals.format(#temporals.createNow(), 'MMMM d, yyyy')}">Jan 1, 2024</span>
+        </header>
+
+        <div class="page-body">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Employee Directory</span>
+                    <span style="font-size:.85rem; color:#6b7280;"
+                          th:text="${employees.size()} + ' total employees'">0 total</span>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(employees)}">
+                    <div class="empty-icon">👤</div>
+                    <p>No employees found.</p>
+                </div>
+
+                <div class="table-responsive" th:unless="${#lists.isEmpty(employees)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="emp : ${employees}">
+                            <td th:text="${emp.id}">1</td>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:10px;">
+                                    <div style="width:32px;height:32px;border-radius:50%;background:#dbeafe;
+                                                    display:flex;align-items:center;justify-content:center;
+                                                    font-weight:700;color:#1e40af;font-size:.85rem;"
+                                         th:text="${#strings.substring(emp.name,0,1).toUpperCase()}">A</div>
+                                    <span th:text="${emp.name}">John Doe</span>
+                                </div>
+                            </td>
+                            <td th:text="${emp.email}">john@company.com</td>
+                            <td>
+                                    <span class="status-badge"
+                                          th:classappend="${emp.role == 'ADMIN'} ? 'badge-info' : 'badge-success'"
+                                          th:text="${emp.role}">EMPLOYEE</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

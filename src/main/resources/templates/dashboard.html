@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard — AttendanceMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <style>
+        /* Live clock styling */
+        #liveClock { font-size: 1.4rem; font-weight: 700; color: #1a56db; letter-spacing: .04em; }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <!-- Main content -->
+    <div class="main-content">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <span class="topbar-title">👋 Welcome back, <span th:text="${employeeName}">Employee</span>!</span>
+            <div style="display:flex; align-items:center; gap:16px;">
+                <span id="liveClock">--:--:--</span>
+                <span class="topbar-date"
+                      th:text="${#temporals.format(#temporals.createNow(), 'EEEE, MMMM d yyyy')}">
+                    Monday, January 1 2024
+                </span>
+            </div>
+        </header>
+
+        <div class="page-body">
+
+            <!-- Flash messages (success / error after form submit) -->
+            <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+            <div class="alert alert-error"   th:if="${errorMessage}"   th:text="${errorMessage}"></div>
+
+            <!-- ══════════════════════════════════════
+                 TODAY'S ATTENDANCE STATUS CARD
+                 ══════════════════════════════════════ -->
+            <!-- Case 1: Not yet checked in -->
+            <div class="attendance-status-card not-checked-in" th:if="${!checkedIn}">
+                <div class="status-info">
+                    <span class="status-badge badge-warning">⏳ Not Checked In</span>
+                    <h3>You haven't checked in yet today</h3>
+                    <p>Start your workday by clicking the Check In button.</p>
+                </div>
+                <div class="status-actions">
+                    <form th:action="@{/attendance/checkin}" method="post">
+                        <button type="submit" class="btn btn-success">✅ Check In</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Case 2: Checked in, not yet checked out -->
+            <div class="attendance-status-card checked-in"
+                 th:if="${checkedIn and !checkedOut}">
+                <div class="status-info">
+                    <span class="status-badge badge-success">🟢 Checked In</span>
+                    <h3>You are currently working</h3>
+                    <p>
+                        Checked in at:
+                        <strong th:text="${todayAttendance?.checkIn}">09:00:00</strong>
+                    </p>
+                </div>
+                <div class="status-actions">
+                    <form th:action="@{/attendance/checkout}" method="post">
+                        <button type="submit" class="btn btn-danger">🏁 Check Out</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Case 3: Fully checked out -->
+            <div class="attendance-status-card checked-out"
+                 th:if="${checkedIn and checkedOut}">
+                <div class="status-info">
+                    <span class="status-badge badge-info">✅ Day Complete</span>
+                    <h3>You have completed your workday!</h3>
+                    <p>
+                        In: <strong th:text="${todayAttendance?.checkIn}">09:00</strong> &nbsp;|&nbsp;
+                        Out: <strong th:text="${todayAttendance?.checkOut}">18:00</strong> &nbsp;|&nbsp;
+                        Hours: <strong th:text="${todayAttendance?.workingHours} + 'h'">8.0h</strong>
+                    </p>
+                </div>
+                <div>
+                    <span class="status-badge badge-success">🎉 Great work today!</span>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════
+                 MONTHLY SUMMARY STAT CARDS
+                 ══════════════════════════════════════ -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon green">📅</div>
+                    <div>
+                        <div class="stat-value"
+                             th:text="${monthlySummary?.totalDaysPresent}">0</div>
+                        <div class="stat-label">Days Present (<span th:text="${currentMonth}">Jan</span>)</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">⏰</div>
+                    <div>
+                        <div class="stat-value"
+                             th:text="${monthlySummary?.totalHoursWorked} + 'h'">0h</div>
+                        <div class="stat-label">Hours Worked This Month</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">⚠️</div>
+                    <div>
+                        <div class="stat-value"
+                             th:text="${monthlySummary?.totalDaysIncomplete}">0</div>
+                        <div class="stat-label">Incomplete Days</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">📆</div>
+                    <div>
+                        <div class="stat-value"
+                             th:text="${currentYear}">2024</div>
+                        <div class="stat-label">Current Year</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════
+                 RECENT ATTENDANCE HISTORY TABLE
+                 ══════════════════════════════════════ -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📋 Recent Attendance History</span>
+                </div>
+
+                <!-- If no records exist -->
+                <div class="empty-state" th:if="${#lists.isEmpty(attendanceHistory)}">
+                    <div class="empty-icon">📭</div>
+                    <p>No attendance records yet. Check in to get started!</p>
+                </div>
+
+                <!-- Table of records -->
+                <div class="table-responsive" th:if="${!#lists.isEmpty(attendanceHistory)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Hours</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="record, stat : ${attendanceHistory}">
+                            <td th:text="${stat.index + 1}">1</td>
+                            <td th:text="${#temporals.format(record.date, 'EEE, dd MMM yyyy')}">Mon, 01 Jan 2024</td>
+                            <td th:text="${record.checkIn != null ? record.checkIn : '—'}">09:00</td>
+                            <td th:text="${record.checkOut != null ? record.checkOut : '—'}">—</td>
+                            <td th:text="${record.workingHours != null ? record.workingHours + ' h' : '—'}">—</td>
+                            <td>
+                                    <span class="status-badge"
+                                          th:classappend="${record.status == 'PRESENT'} ? 'badge-success'
+                                                         : (${record.status == 'INCOMPLETE'} ? 'badge-warning'
+                                                         : 'badge-danger')"
+                                          th:text="${record.status}">PRESENT</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div><!-- /page-body -->
+    </div><!-- /main-content -->
+</div><!-- /layout -->
+
+<!-- Live clock JavaScript -->
+<script>
+    function updateClock() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('liveClock').textContent = h + ':' + m + ':' + s;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Monthly Report — AttendanceMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<div class="layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-content">
+        <header class="topbar">
+            <span class="topbar-title">📈 Monthly Attendance Report</span>
+            <span class="topbar-date"
+                  th:text="${#temporals.format(#temporals.createNow(), 'MMMM yyyy')}">January 2024</span>
+        </header>
+
+        <div class="page-body">
+
+            <!-- Month/Year Filter -->
+            <div class="card" style="padding:20px 24px;">
+                <form th:action="@{/admin/monthly}" method="get" class="filter-bar">
+                    <div class="form-group">
+                        <label style="font-size:.85rem;font-weight:600;display:block;margin-bottom:4px;">Month</label>
+                        <select name="month">
+                            <option th:each="m : ${#numbers.sequence(1,12)}"
+                                    th:value="${m}"
+                                    th:text="${#temporals.format(#temporals.create(2000,m,1),'MMMM')}"
+                                    th:selected="${m == month}">January</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:.85rem;font-weight:600;display:block;margin-bottom:4px;">Year</label>
+                        <input type="number" name="year" th:value="${year}"
+                               min="2020" max="2030" style="width:90px;"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">🔍 View Report</button>
+                </form>
+            </div>
+
+            <!-- Quick stats for this month -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">📝</div>
+                    <div>
+                        <div class="stat-value" th:text="${attendanceList.size()}">0</div>
+                        <div class="stat-label">Total Records</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">✅</div>
+                    <div>
+                        <div class="stat-value"
+                             th:text="${attendanceList.stream().filter(r -> r.status == 'PRESENT').count()}">0</div>
+                        <div class="stat-label">Present Days</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">⚠️</div>
+                    <div>
+                        <div class="stat-value"
+                             th:text="${attendanceList.stream().filter(r -> r.status == 'INCOMPLETE').count()}">0</div>
+                        <div class="stat-label">Incomplete Days</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Records table -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">
+                        Records for Month <span th:text="${month}">1</span> /
+                        <span th:text="${year}">2024</span>
+                    </span>
+                    <span style="font-size:.85rem;color:#6b7280;"
+                          th:text="${attendanceList.size()} + ' record(s)'">0 records</span>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(attendanceList)}">
+                    <div class="empty-icon">📭</div>
+                    <p>No attendance records for this period.</p>
+                </div>
+
+                <div class="table-responsive" th:unless="${#lists.isEmpty(attendanceList)}">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Employee</th>
+                            <th>Email</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Hours</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="record, stat : ${attendanceList}">
+                            <td th:text="${stat.index + 1}">1</td>
+                            <td th:text="${#temporals.format(record.date,'dd MMM yyyy')}">01 Jan 2024</td>
+                            <td th:text="${record.employeeName}">John Doe</td>
+                            <td th:text="${record.employeeEmail}">john@company.com</td>
+                            <td th:text="${record.checkIn != null ? record.checkIn : '—'}">09:00</td>
+                            <td th:text="${record.checkOut != null ? record.checkOut : '—'}">—</td>
+                            <td th:text="${record.workingHours != null ? record.workingHours + ' h' : '—'}">—</td>
+                            <td>
+                                    <span class="status-badge"
+                                          th:classappend="${record.status == 'PRESENT'} ? 'badge-success'
+                                                         : (${record.status == 'INCOMPLETE'} ? 'badge-warning'
+                                                         : 'badge-danger')"
+                                          th:text="${record.status}">PRESENT</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
